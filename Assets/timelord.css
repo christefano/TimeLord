@@ -1,0 +1,142 @@
+/* TimeLord 0.1.0. The --tlord-* variables follow the active theme, in this order:
+   1. KanDo's --kando-* variables, so TimeLord and the command palette always match (a skin that themes KanDo themes TimeLord).
+   2. The LoveTheme skin's popup variables (--sj-m-*), for what KanDo has no variable for (field color, button text, error color, scrim).
+   3. Kanboard's own theme variables (--body-background-color and friends, set by its dark theme), then core's colors. core's light colors
+      are used on a light page and its dark colors on a dark one: light-dark() follows the page's own color-scheme.
+   Classic and Kanboard without LoveTheme use step 3. The skin's light and dark files change these variables, so no dark rules are needed here. */
+.tlord-root {
+    --tlord-surface: var(--kando-surface, var(--sj-m-bg, var(--body-background-color, light-dark(#fff, #222))));
+    --tlord-text: var(--kando-text, var(--sj-m-fg, var(--color-primary, light-dark(#333, #a0a0a0))));
+    --tlord-muted: var(--kando-muted, var(--sj-m-dim, var(--color-light, light-dark(#777, #a0a0a0))));
+    --tlord-accent: var(--kando-accent, var(--sj-m-accent, var(--link-color-primary, light-dark(#36c, #aaa))));
+    --tlord-border: var(--kando-border, var(--sj-m-line, color-mix(in srgb, var(--tlord-text) 18%, transparent)));
+    --tlord-selected: var(--kando-selected, var(--sj-m-soft, color-mix(in srgb, var(--tlord-accent) 16%, transparent)));
+    --tlord-focus: var(--kando-focus, var(--tlord-accent));
+    --tlord-radius: var(--kando-radius, var(--sj-m-radius, 8px));
+    --tlord-shadow: var(--kando-shadow, var(--sj-m-shadow, 0 16px 48px rgba(0, 0, 0, .3)));
+    --tlord-font: var(--kando-font, var(--sj-m-font, inherit));
+    --tlord-row: var(--kando-row, 36px);
+    --tlord-field: var(--sj-m-field, var(--tlord-surface));
+    --tlord-on-accent: var(--kando-on-accent, var(--sj-m-on-accent, var(--body-background-color, light-dark(#fff, #222))));
+    --tlord-danger: var(--sj-m-danger, var(--color-error, light-dark(#b94a48, #de9393)));
+    --tlord-scrim: var(--sj-m-scrim, rgba(0, 0, 0, .35));
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    color: var(--tlord-text);
+    font-family: var(--tlord-font);
+    font-size: var(--sj-m-size, 14px);
+}
+.tlord-root[hidden] { display: none; }
+.tlord-backdrop { position: absolute; inset: 0; background: var(--tlord-scrim); }
+.tlord-dialog {
+    position: relative;
+    margin: 12vh auto 0;
+    width: min(640px, calc(100vw - 32px));
+    max-height: 80vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--tlord-surface);
+    color: var(--tlord-text);
+    border: 1px solid var(--tlord-border);
+    border-radius: var(--tlord-radius);
+    box-shadow: var(--tlord-shadow);
+    animation: tlord-in .12s ease-out;
+}
+@keyframes tlord-in { from { opacity: 0; transform: translateY(-6px); } }
+.tlord-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--tlord-border); }
+.tlord-bar > .fa { color: var(--tlord-muted); }
+.tlord-bar:focus-within { box-shadow: inset 0 -2px 0 var(--tlord-focus); }
+.tlord-root .tlord-bar input[type=text],
+.tlord-root .tlord-bar input[type=text]:focus {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    height: 36px;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    box-shadow: none;
+    outline: none;
+}
+.tlord-root button:focus-visible, .tlord-root a:focus-visible { outline: 2px solid var(--tlord-focus); outline-offset: 2px; }
+.tlord-body { padding: 4px 0 8px; }
+.tlord-body:has(> .tlord-results:empty):has(> form[hidden]):has(> .tlord-status:empty):has(> .tlord-confirm[hidden]) { display: none; }
+.tlord-results { list-style: none; margin: 0; padding: 0; }
+.tlord-option { display: flex; align-items: center; gap: 10px; min-height: var(--tlord-row); padding: 0 14px; cursor: pointer; }
+.tlord-option > .fa { flex: none; color: var(--tlord-muted); }
+.tlord-option[aria-selected=true], .tlord-option:hover { background: var(--tlord-selected); }
+.tlord-option[aria-selected=true] { box-shadow: inset 3px 0 0 var(--tlord-accent); }
+.tlord-option[aria-selected=true] > .fa { color: var(--tlord-accent); }
+/* Task references (#12) are links to the task. */
+a.tlord-num { flex: none; min-width: 3.2em; color: var(--tlord-accent); text-decoration: none; }
+a.tlord-num:hover { text-decoration: underline; }
+.tlord-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tlord-meta { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tlord-muted); font-size: 12px; }
+.tlord-note { color: var(--tlord-muted); margin: 8px 14px 0; }
+.tlord-form { padding: 8px 14px 4px; }
+.tlord-picked { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 12px; }
+.tlord-picked .tlord-main { white-space: normal; font-weight: 600; flex: 1 1 8em; }
+.tlord-picked .tlord-meta { white-space: normal; max-width: none; flex-basis: 100%; order: 3; }
+.tlord-picked .tlord-link { order: 2; }
+.tlord-link { background: none; border: 0; color: var(--tlord-accent); cursor: pointer; padding: 0; font: inherit; }
+.tlord-link:disabled { opacity: .5; cursor: default; }
+.tlord-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tlord-confirm { padding: 8px 14px 4px; }
+.tlord-confirm[hidden] { display: none; }
+.tlord-confirm p { margin: 0 0 4px; }
+.tlord-confirm-what { color: var(--tlord-muted); }
+.tlord-comment { margin-top: 10px; }
+.tlord-update { margin-top: 10px; }
+.tlord-update .commenttater { margin: 0; }
+.tlord-update .task-form-container { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.tlord-update select, .tlord-update input[type=text], .tlord-update input[type=number], .tlord-update input[type=date] { max-width: 100%; box-sizing: border-box; }
+.tlord-comment label, .tlord-fields label { display: block; margin-bottom: 4px; color: var(--tlord-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.tlord-form > .tlord-comment input[type=text], .tlord-form .tlord-fields input[type=text] {
+    width: 100%; box-sizing: border-box; max-width: none; height: 36px; margin: 0; padding: 0 10px; font-size: 14px;
+    color: var(--tlord-text); background: var(--tlord-field); border: 1px solid var(--tlord-border); border-radius: calc(var(--tlord-radius) * .75);
+}
+.tlord-form input[type=text]:focus-visible { outline: 2px solid var(--tlord-focus); outline-offset: 1px; }
+.tlord-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tlord-chip, .tlord-btn { border: 1px solid var(--tlord-border); background: transparent; color: var(--tlord-text); border-radius: 999px; padding: 3px 10px; cursor: pointer; font: inherit; }
+.tlord-chip:hover { background: var(--tlord-selected); }
+.tlord-btn { border-radius: calc(var(--tlord-radius) * .75); padding: 7px 14px; }
+/* The skin's accent with the skin's button text, like its own primary buttons. A skin that sets button { color: inherit } wins over color
+   on the button itself, so the inherited color is set on the parent too. A skin can still set --tlord-primary-bg and --tlord-primary-fg. */
+.tlord-btn-primary { background: var(--tlord-primary-bg, var(--tlord-accent)); border-color: var(--tlord-primary-bg, var(--tlord-accent)); color: var(--tlord-primary-fg, var(--tlord-on-accent)); }
+.tlord-btn-primary:hover { filter: brightness(1.08); }
+.tlord-actions { color: var(--tlord-primary-fg, var(--tlord-on-accent)); margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+.tlord-status { min-height: 1.4em; margin: 8px 14px 0; color: var(--tlord-muted); }
+.tlord-status:empty { display: none; }
+.tlord-status[data-kind=error] { color: var(--tlord-danger); }
+.tlord-recent { border-top: 1px solid var(--tlord-border); padding: 0 0 8px; }
+.tlord-heading {
+    display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px 4px; color: var(--tlord-muted);
+    font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+}
+.tlord-today { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.tlord-recent ul { list-style: none; margin: 0; padding: 0; }
+.tlord-recent li { display: flex; align-items: center; gap: 10px; min-height: var(--tlord-row); padding: 0 14px; }
+.tlord-recent li:hover { background: var(--tlord-selected); }
+.tlord-recent li[data-undone=true] .tlord-main { text-decoration: line-through; opacity: .6; }
+@media (max-width: 767px) {
+    .tlord-root { --tlord-row: 44px; }
+    .tlord-dialog { margin: 0; width: 100%; max-height: 100vh; border-width: 0 0 1px; border-radius: 0 0 var(--tlord-radius) var(--tlord-radius); }
+    .tlord-root .tlord-bar input[type=text], .tlord-root .tlord-bar input[type=text]:focus { height: 44px; font-size: 16px; }
+    .tlord-fields { grid-template-columns: 1fr; }
+    /* Same selectors as the 14px rule above, so 16px wins on a phone (under 16px, iOS zooms the page on focus). */
+    .tlord-form > .tlord-comment input[type=text], .tlord-form .tlord-fields input[type=text] { font-size: 16px; height: 44px; }
+    .tlord-link, .tlord-chip { min-height: 32px; display: inline-flex; align-items: center; }
+    .tlord-recent .tlord-meta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tlord-dialog { animation: none; }
+}
+@media print {
+    .tlord-root { display: none !important; }
+}
